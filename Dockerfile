@@ -5,9 +5,9 @@ RUN mvn -B -q dependency:go-offline
 COPY src src
 RUN mvn -B -q package -DskipTests
 
-FROM eclipse-temurin:21-jre-alpine
-RUN adduser -S -u 10001 app
+# Distroless runtime: JRE only, no shell or package manager, minimal OS packages.
+FROM gcr.io/distroless/java21-debian12
 COPY --from=build /src/target/app.jar /app/app.jar
-USER 10001
+USER 10001:10001
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["/usr/bin/java", "-jar", "/app/app.jar"]
